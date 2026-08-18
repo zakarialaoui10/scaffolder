@@ -1,5 +1,8 @@
-import { createScaffolder } from '../src/index.js'
+#!/usr/bin/env node
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createScaffolder } from '../src/index.js';
 import pc from 'picocolors';
 
 const templates = {
@@ -30,7 +33,11 @@ const projectTypes = [
     },
   },
 ];
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 const cli = createScaffolder({
+  templatesDir: "../templates",
   templates,
   languages,
   projectTypes,

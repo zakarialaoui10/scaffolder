@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
@@ -44,6 +46,33 @@ export const DEFAULT_UTILS = {
   updatePackageJsonName,
 };
 
+// PATH RESOLUTION UTILITY
+
+function getCallerDir() {
+  const originalPrepareStackTrace = Error.prepareStackTrace;
+  try {
+    Error.prepareStackTrace = (_, stack) => stack;
+    const err = new Error();
+    const stack = err.stack;
+    Error.prepareStackTrace = originalPrepareStackTrace;
+
+    // Iterate through stack frames to find the caller outside this package file
+    const currentFile = fileURLToPath(import.meta.url);
+    for (const frame of stack) {
+      const fileName = frame.getFileName();
+      if (fileName && fileName.startsWith("file://")) {
+        const parsedPath = fileURLToPath(fileName);
+        if (parsedPath !== currentFile) {
+          return path.dirname(parsedPath);
+        }
+      }
+    }
+  } catch {
+    Error.prepareStackTrace = originalPrepareStackTrace;
+  }
+  return process.cwd();
+}
+
 // PROMPT ENGINE
 
 export async function getProjectConfig(rawArgs = process.argv.slice(2), configOptions = {}) {
@@ -81,8 +110,8 @@ export async function getProjectConfig(rawArgs = process.argv.slice(2), configOp
         name: "projectType",
         message: "Project type:",
         choices: projectTypes.map((t) => ({
-          name: t.label || t.name, // Display label in UI
-          value: t.name,          // Use name as value
+          name: t.label || t.name,
+          value: t.name,
         })),
       },
     ]));
@@ -244,16 +273,19 @@ export function createScaffolder(configOverrides = {}) {
     languages = DEFAULT_LANGUAGE_NAMES,
     projectTypes = [],
     defaultProjectName = "my-app",
-    templatesDir,
+    templatesDir = "../templates", // Default relative fallback
     utils = {},
     hooks = {},
   } = configOverrides;
 
-  const __filename = fileURLToPath(import.meta.url);
-  const __dirname = path.dirname(__filename);
+  // 1. Get the directory of the file calling createScaffolder
+  const callerDir = getCallerDir();
 
-  const resolvedTemplatesDir =
-    templatesDir || path.join(path.resolve(__dirname, ".."), "templates");
+  // 2. Safely resolve relative paths using callerDir internally
+  const resolvedTemplatesDir = path.isAbsolute(templatesDir)
+    ? templatesDir
+    : path.resolve(callerDir, templatesDir);
+
   const resolvedUtils = { ...DEFAULT_UTILS, ...utils };
 
   const configOptions = {
