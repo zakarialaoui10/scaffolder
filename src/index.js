@@ -278,10 +278,11 @@ export function createScaffolder(configOverrides = {}) {
     hooks = {},
   } = configOverrides;
 
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
   // Resolve directory of consumer repo calling createScaffolder
   const callerDir = getCallerDir();
-  const resolvedTemplatesDir =
-    templatesDir || path.join(callerDir, "templates");
+  const resolvedTemplatesDir = path.join(__dirname, templatesDir),;
 
   const resolvedUtils = { ...DEFAULT_UTILS, ...utils };
 
