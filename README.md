@@ -44,7 +44,7 @@ createScaffolder({
   templates,
   languages,
   projectTypes,
-})
+}).run()
 ```
 
 ## Key Features
