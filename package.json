@@ -1,0 +1,30 @@
+{
+  "name": "scaffolder",
+  "version": "0.0.0",
+  "description": "An extensible, framework-agnostic engine for building custom create-* CLI scaffolding tools.",
+  "keywords": [
+    "scaffolder",
+    "cli",
+    "prompt"
+  ],
+  "homepage": "https://github.com/zakarialaoui10/scaffolder#readme",
+  "bugs": {
+    "url": "https://github.com/zakarialaoui10/scaffolder/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakarialaoui10/scaffolder.git"
+  },
+  "license": "MIT",
+  "author": "zakaria elalaoui",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "inquirer": "^14.0.2",
+    "picocolors": "^1.1.1",
+    "ziko": "^1.8.0"
+  }
+}
