@@ -273,18 +273,15 @@ export function createScaffolder(configOverrides = {}) {
     languages = DEFAULT_LANGUAGE_NAMES,
     projectTypes = [],
     defaultProjectName = "my-app",
-    templatesDir = "../templates", // Default relative fallback
+    templatesDir,
     utils = {},
     hooks = {},
   } = configOverrides;
 
-  // 1. Get the directory of the file calling createScaffolder
+  // Resolve directory of consumer repo calling createScaffolder
   const callerDir = getCallerDir();
-
-  // 2. Safely resolve relative paths using callerDir internally
-  const resolvedTemplatesDir = path.isAbsolute(templatesDir)
-    ? templatesDir
-    : path.resolve(callerDir, templatesDir);
+  const resolvedTemplatesDir =
+    templatesDir || path.join(callerDir, "templates");
 
   const resolvedUtils = { ...DEFAULT_UTILS, ...utils };
 
