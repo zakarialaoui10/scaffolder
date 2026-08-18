@@ -12,20 +12,20 @@ npm i scafy
 ```js 
 import { createScaffolder } from 'scafy';
 
-export const templates = {
+const templates = {
   spa: { js: "spa-js", ts: "spa-ts", jsx: "spa-jsx", tsx: "spa-tsx" },
   fbr: { js: "fbr-js", ts: "fbr-ts", jsx: "fbr-jsx" },
   ssr: { js: "ssr-js", ts: "ssr-ts" },
 };
 
-export const languages = {
+const languages = {
   js: pc.yellowBright("JavaScript"),
   ts: pc.blueBright("TypeScript"),
   jsx: pc.cyanBright("JSX"),
   tsx: pc.magentaBright("TSX"),
 };
 
-export const projectTypes = [
+const projectTypes = [
   { name: "Single Page App", value: "spa" },
   { name: "Single Page App — File-based Router", value: "fbr" },
   { name: "Server-Side Rendering", value: "ssr" },
