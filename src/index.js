@@ -100,7 +100,7 @@ export async function getProjectConfig(rawArgs = process.argv.slice(2), configOp
   const {
     templates = {},
     projectTypes = [], // Clean fallback: no reference to commented out variable!
-    languageNames = DEFAULT_LANGUAGE_NAMES,
+    languages = DEFAULT_LANGUAGE_NAMES,
     defaultProjectName = "my-app",
   } = configOptions;
 
@@ -150,7 +150,7 @@ export async function getProjectConfig(rawArgs = process.argv.slice(2), configOp
   const validLanguages = supportedLanguages[projectType] || [];
   if (validLanguages.length > 0) {
     const languageChoices = validLanguages.map((val) => ({
-      name: languageNames[val] || val,
+      name: languages[val] || val,
       value: val,
     }));
 
@@ -288,7 +288,7 @@ export async function createProject(config, options = {}) {
 export async function createScaffolder(configOverrides = {}) {
   const {
     templates,
-    languageNames = DEFAULT_LANGUAGE_NAMES,
+    languages = DEFAULT_LANGUAGE_NAMES,
     projectTypes = [],
     defaultProjectName = "my-app",
     templatesDir,
@@ -306,7 +306,7 @@ export async function createScaffolder(configOverrides = {}) {
   const configOptions = {
     templates,
     projectTypes,
-    languageNames,
+    languages,
     defaultProjectName,
   };
 

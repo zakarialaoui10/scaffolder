@@ -18,7 +18,7 @@ export const templates = {
   ssr: { js: "ssr-js", ts: "ssr-ts" },
 };
 
-export const languagesNames = {
+export const languages = {
   js: pc.yellowBright("JavaScript"),
   ts: pc.blueBright("TypeScript"),
   jsx: pc.cyanBright("JSX"),
@@ -42,7 +42,7 @@ export const projectTypes = [
 ];
 createScaffolder({
   templates,
-  languageNames,
+  languages,
   projectTypes,
 })
 ```
