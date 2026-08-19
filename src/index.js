@@ -56,7 +56,6 @@ function getCallerDir() {
     const stack = err.stack;
     Error.prepareStackTrace = originalPrepareStackTrace;
 
-    // Iterate through stack frames to find the caller outside this package file
     const currentFile = fileURLToPath(import.meta.url);
     for (const frame of stack) {
       const fileName = frame.getFileName();
@@ -73,17 +72,38 @@ function getCallerDir() {
   return process.cwd();
 }
 
+// HELPER: Convert presets array into templates mapping
+function buildTemplatesMap(presets = []) {
+  const templatesMap = {};
+
+  for (const item of presets) {
+    if (!item.name || item.action) continue;
+
+    templatesMap[item.name] = {};
+
+    if (Array.isArray(item.languages)) {
+      for (const lang of item.languages) {
+        templatesMap[item.name][lang] = `${item.name}-${lang}`;
+      }
+    } else if (typeof item.languages === "object" && item.languages !== null) {
+      templatesMap[item.name] = item.languages;
+    }
+  }
+
+  return templatesMap;
+}
+
 // PROMPT ENGINE
 
 export async function getProjectConfig(rawArgs = process.argv.slice(2), configOptions = {}) {
   const {
-    templates = {},
-    projectTypes = [],
+    presets = [],
     languages = DEFAULT_LANGUAGE_NAMES,
     defaultProjectName = "my-app",
+    templatesMap = {},
   } = configOptions;
 
-  const supportedLanguages = getSupportedLanguagesFromTemplates(templates);
+  const supportedLanguages = getSupportedLanguagesFromTemplates(templatesMap);
   let { projectName, projectType, language, git } = parseArgs(rawArgs);
 
   // 1. Project Name Prompt
@@ -102,29 +122,29 @@ export async function getProjectConfig(rawArgs = process.argv.slice(2), configOp
     if (error !== true) throw new Error(error);
   }
 
-  // 2. Project Type Prompt
-  if (!projectType && projectTypes.length > 0) {
+  // 2. Preset Selection Prompt
+  if (!projectType && presets.length > 0) {
     ({ projectType } = await inquirer.prompt([
       {
         type: "select",
         name: "projectType",
-        message: "Project type:",
-        choices: projectTypes.map((t) => ({
-          name: t.label || t.name,
-          value: t.name,
+        message: "Select a preset:",
+        choices: presets.map((p) => ({
+          name: p.label || p.name,
+          value: p.name,
         })),
       },
     ]));
   }
 
-  // Find the selected type definition object by name
-  const selectedTypeObj = projectTypes.find((t) => t.name === projectType);
-  if (projectTypes.length > 0 && !selectedTypeObj) {
-    throw new Error(`Invalid project type: ${projectType}`);
+  // Find the selected preset definition object by name
+  const selectedPresetObj = presets.find((p) => p.name === projectType);
+  if (presets.length > 0 && !selectedPresetObj) {
+    throw new Error(`Invalid preset selected: ${projectType}`);
   }
 
-  // IF project type has a custom action, skip language selection
-  if (selectedTypeObj?.action) {
+  // IF preset has a custom action, skip language selection
+  if (selectedPresetObj?.action) {
     return { projectName, projectType, language: null, git: false, install: false };
   }
 
@@ -199,7 +219,7 @@ export async function createProject(config, options = {}) {
   const {
     templatesDir,
     templatesMap = {},
-    projectTypes = [],
+    presets = [],
     utils = {},
     hooks = {},
   } = options;
@@ -210,7 +230,7 @@ export async function createProject(config, options = {}) {
   if (hooks.beforeCreate) await hooks.beforeCreate(config);
 
   const targetDir = path.resolve(process.cwd(), projectName);
-  const selectedTypeObj = projectTypes.find((t) => t.name === projectType);
+  const selectedPresetObj = presets.find((p) => p.name === projectType);
 
   // Prepare target directory
   const directoryMode = await activeUtils.handleExistingDirectory(targetDir);
@@ -223,8 +243,8 @@ export async function createProject(config, options = {}) {
   }
 
   // --- CUSTOM ACTION BRANCH ---
-  if (selectedTypeObj?.action) {
-    await selectedTypeObj.action(config, { targetDir, utils: activeUtils });
+  if (selectedPresetObj?.action) {
+    await selectedPresetObj.action(config, { targetDir, utils: activeUtils });
     if (hooks.afterCreate) await hooks.afterCreate(config, { targetDir });
     return;
   }
@@ -269,26 +289,28 @@ export async function createProject(config, options = {}) {
 
 export function createScaffolder(configOverrides = {}) {
   const {
-    templates,
     languages = DEFAULT_LANGUAGE_NAMES,
-    projectTypes = [],
+    presets = [],
     defaultProjectName = "my-app",
-    templatesDir,
+    templatesDir = "../templates",
     utils = {},
     hooks = {},
   } = configOverrides;
 
-  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  // 1. Build templatesMap from presets
+  const templatesMap = buildTemplatesMap(presets);
 
-  // Resolve directory of consumer repo calling createScaffolder
+  // 2. Resolve directory of caller repo
   const callerDir = getCallerDir();
-  const resolvedTemplatesDir = path.join(__dirname, templatesDir),;
+  const resolvedTemplatesDir = path.isAbsolute(templatesDir)
+    ? templatesDir
+    : path.resolve(callerDir, templatesDir);
 
   const resolvedUtils = { ...DEFAULT_UTILS, ...utils };
 
   const configOptions = {
-    templates,
-    projectTypes,
+    templatesMap,
+    presets,
     languages,
     defaultProjectName,
   };
@@ -300,8 +322,8 @@ export function createScaffolder(configOverrides = {}) {
 
         await createProject(config, {
           templatesDir: resolvedTemplatesDir,
-          templatesMap: templates,
-          projectTypes,
+          templatesMap,
+          presets,
           utils: resolvedUtils,
           hooks,
         });
