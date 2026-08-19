@@ -12,26 +12,19 @@ npm i scafy
 ```js 
 import { createScaffolder } from 'scafy';
 
-const templates = {
-  spa: { js: "spa-js", ts: "spa-ts", jsx: "spa-jsx", tsx: "spa-tsx" },
-  fbr: { js: "fbr-js", ts: "fbr-ts", jsx: "fbr-jsx" },
-  ssr: { js: "ssr-js", ts: "ssr-ts" },
-};
-
 const languages = {
   js: pc.yellowBright("JavaScript"),
   ts: pc.blueBright("TypeScript"),
   jsx: pc.cyanBright("JSX"),
   tsx: pc.magentaBright("TSX"),
 };
-
-const projectTypes = [
-  { name: "Single Page App", value: "spa" },
-  { name: "Single Page App — File-based Router", value: "fbr" },
-  { name: "Server-Side Rendering", value: "ssr" },
+const presets = [
+  { name: "spa", label: "Single Page App", languages : ['js', 'ts', 'jsx', 'tsx']},
+  { name: "fbr", label: "Single Page App — File-based Router", languages : ['js', 'ts', 'jsx']},
+  { name: "ssr", label: "Server-Side Rendering", languages : ['js', 'ts', 'jsx']},
   {
-    name: "Extra",
-    value: "extra",
+    name: "extra",
+    label: "Extra",
     // Custom action executed instead of standard template copying
     action: async (config, { targetDir }) => {
       console.log(`\n${pc.yellow("Executing custom setup script...")}\n`);
@@ -41,9 +34,8 @@ const projectTypes = [
   },
 ];
 createScaffolder({
-  templates,
   languages,
-  projectTypes,
+  presets,
 }).run()
 ```
 
@@ -54,3 +46,6 @@ createScaffolder({
 - Smart Prompt Engine: Out-of-the-box interactive CLI prompts with clean argument parsing fallback.
 - Custom Extensibility: Lifecycle hooks (beforeCreate, afterCreate) and custom utility overrides.
 - Framework Agnostic: Works for React, Vue, Svelte, Node, Monorepos,  or pure shell script generators.
+
+# Licence 
+MIT
