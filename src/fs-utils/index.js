@@ -1,9 +1,19 @@
-import fs from 'node:fs';
+import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import inquirer from "inquirer";
-import pc from 'picocolors';
+import pc from "picocolors";
 
+export const DEFAULT_IGNORE_PATTERNS = [
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  ".DS_Store",
+  "coverage",
+  ".next",
+  ".turbo",
+];
 
 export function detectPackageManager() {
   const userAgent = process.env.npm_config_user_agent || "";
@@ -32,18 +42,36 @@ export function initGitRepository(targetDir) {
   }
 }
 
-export function isDirectoryEmpty(directory) {
-  return !fs.existsSync(directory) || fs.readdirSync(directory).length === 0;
+export function isDirectoryEmpty(directory, ignorePatterns = DEFAULT_IGNORE_PATTERNS) {
+  if (!fs.existsSync(directory)) return true;
+
+  const files = fs.readdirSync(directory);
+  const filteredFiles = files.filter((file) => !ignorePatterns.includes(file));
+
+  return filteredFiles.length === 0;
 }
 
-export function copyDirectory(source, target) {
+export function copyDirectory(source, target, options = {}) {
+  const { ignore = DEFAULT_IGNORE_PATTERNS } = options;
+
   if (!fs.existsSync(source)) {
     throw new Error(`Template directory does not exist: ${source}`);
   }
 
+  // Uses Node's fs.cpSync with a filter predicate
   fs.cpSync(source, target, {
     recursive: true,
     force: true,
+    filter: (src) => {
+      const basename = path.basename(src);
+
+      // Skip items matching any ignored pattern
+      if (ignore.includes(basename)) {
+        return false;
+      }
+
+      return true;
+    },
   });
 }
 
@@ -60,8 +88,10 @@ export function updatePackageJsonName(targetDir, newName) {
   }
 }
 
-export async function handleExistingDirectory(targetDir) {
-  if (isDirectoryEmpty(targetDir)) return "create";
+export async function handleExistingDirectory(targetDir, options = {}) {
+  const { ignore = DEFAULT_IGNORE_PATTERNS } = options;
+
+  if (isDirectoryEmpty(targetDir, ignore)) return "create";
 
   const { action } = await inquirer.prompt([
     {
@@ -86,4 +116,3 @@ export async function handleExistingDirectory(targetDir) {
 
   return "ignore";
 }
-

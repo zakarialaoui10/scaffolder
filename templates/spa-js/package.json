@@ -1,0 +1,17 @@
+{
+  "name": "spa",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "kk.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@zikojs/mdx": "^0.1.0",
+    "@zikojs/server": "^0.1.0",
+    "ziko": "^1.8.0"
+  }
+}
