@@ -1,19 +1,19 @@
 {
   "name": "scafy",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "An extensible, framework-agnostic engine for building custom create-* CLI scaffolding tools.",
   "keywords": [
     "scaffolder",
     "cli",
     "prompt"
   ],
-  "homepage": "https://github.com/zakarialaoui10/scafy#readme",
+  "homepage": "https://github.com/zikojs/scafy#readme",
   "bugs": {
-    "url": "https://github.com/zakarialaoui10/scafy/issues"
+    "url": "https://github.com/zikojs/scafy/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zakarialaoui10/scafy.git"
+    "url": "git+https://github.com/zikojs/scafy.git"
   },
   "license": "MIT",
   "author": "zakaria elalaoui",
